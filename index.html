@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mellstroy Soundpad Mega</title>
+<style>
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+background: linear-gradient(135deg, #090714, #05030a);
+color: #ffffff;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+overflow-x: hidden;
+}
+
+header {
+background: rgba(9, 7, 20, 0.95);
+backdrop-filter: blur(10px);
+padding: 12px 15px;
+position: sticky;
+top: 0;
+z-index: 100;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+border-bottom: 1px solid #1c1635;
+}
+
+.controls-panel {
+display: flex;
+align-items: center;
+justify-content: space-between;
+background: rgba(255, 255, 255, 0.03);
+padding: 8px 12px;
+border-radius: 25px;
+max-width: 450px;
+margin: 0 auto;
+border: 1px solid rgba(255, 255, 255, 0.05);
+gap: 8px;
+}
+
+.volume-container {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-grow: 1;
+}
+
+.volume-icon {
+font-size: 16px;
+opacity: 0.6;
+}
+
+.volume-slider {
+-webkit-appearance: none;
+width: 100%;
+height: 5px;
+border-radius: 3px;
+background: #1c1635;
+outline: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+-webkit-appearance: none;
+appearance: none;
+width: 16px;
+height: 16px;
+border-radius: 50%;
+background: #ffffff;
+cursor: pointer;
+}
+
+.header-buttons {
+display: flex;
+gap: 6px;
+}
+
+.btn-news {
+background: linear-gradient(135deg, #8a2be2, #4a00e0);
+border: none;
+color: white;
+padding: 8px 12px;
+font-size: 11px;
+font-weight: 800;
+border-radius: 18px;
+cursor: pointer;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+box-shadow: 0 4px 12px rgba(138, 43, 226, 0.3);
+transition: transform 0.1s;
+white-space: nowrap;
+}
+
+.btn-news:active {
+transform: scale(0.95);
+}
+
+.btn-stop {
+background: linear-gradient(135deg, #ff416c, #ff4b2b);
+border: none;
+color: white;
+padding: 8px 14px;
+font-size: 11px;
+font-weight: 800;
+border-radius: 18px;
+cursor: pointer;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+box-shadow: 0 4px 12px rgba(255, 75, 43, 0.3);
+transition: transform 0.1s;
+white-space: nowrap;
+}
+
+.btn-stop:active {
+transform: scale(0.95);
+}
+
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0, 0, 0, 0.75);
+backdrop-filter: blur(6px);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 1000;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+opacity: 1;
+pointer-events: auto;
+}
+
+.modal-content {
+background: #131026;
+border: 1px solid rgba(255, 255, 255, 0.15);
+border-radius: 20px;
+padding: 24px 20px 20px;
+width: 85%;
+max-width: 360px;
+text-align: center;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(138, 43, 226, 0.2);
+position: relative;
+transform: scale(0.9);
+transition: transform 0.25s ease;
+}
+
+.modal-overlay.active .modal-content {
+transform: scale(1);
+}
+
+.modal-close {
+position: absolute;
+top: 10px;
+right: 14px;
+font-size: 22px;
+color: rgba(255, 255, 255, 0.5);
+cursor: pointer;
+line-height: 1;
+}
+
+.modal-title {
+font-size: 18px;
+font-weight: 800;
+margin-bottom: 12px;
+color: #ffffff;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+
+.modal-text {
+font-size: 14px;
+line-height: 1.5;
+color: rgba(255, 255, 255, 0.9);
+background: rgba(255, 255, 255, 0.04);
+padding: 12px;
+border-radius: 12px;
+border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.modal-actions {
+display: flex;
+flex-direction: column;
+gap: 10px;
+margin-top: 16px;
+}
+
+.modal-btn {
+display: block;
+width: 100%;
+padding: 12px;
+border-radius: 14px;
+border: none;
+font-size: 14px;
+font-weight: 800;
+cursor: pointer;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+transition: transform 0.1s;
+text-decoration: none;
+}
+
+.modal-btn:active {
+transform: scale(0.97);
+}
+
+.modal-btn-tg {
+background: linear-gradient(135deg, #2aabee, #229ed9);
+color: #fff;
+box-shadow: 0 4px 12px rgba(42, 171, 238, 0.35);
+}
+
+.modal-btn-refresh {
+background: rgba(255, 255, 255, 0.08);
+color: #fff;
+border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+main {
+flex-grow: 1;
+padding: 20px 15px;
+max-width: 450px;
+width: 100%;
+margin: 0 auto;
+}
+
+.sound-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 20px 12px;
+}
+
+.status-box {
+text-align: center;
+font-size: 13px;
+line-height: 1.6;
+color: rgba(255, 255, 255, 0.55);
+padding: 40px 10px;
+}
+
+.status-box .status-title {
+font-size: 15px;
+font-weight: 800;
+color: #fff;
+margin-bottom: 8px;
+}
+
+.status-box a {
+color: #2aabee;
+font-weight: 700;
+}
+
+.spinner {
+display: inline-block;
+width: 28px;
+height: 28px;
+border: 3px solid rgba(255, 255, 255, 0.12);
+border-top-color: #8a2be2;
+border-radius: 50%;
+animation: spin 0.8s linear infinite;
+margin-bottom: 14px;
+}
+
+@keyframes spin {
+to { transform: rotate(360deg); }
+}
+
+.sound-item {
+display: flex;
+flex-direction: column;
+align-items: center;
+width: 100%;
+}
+
+.sound-btn {
+width: 100%;
+aspect-ratio: 1 / 1;
+border-radius: 50%;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+background-color: #131026;
+border: 2px solid rgba(255, 255, 255, 0.1);
+transition: transform 0.1s ease-out, border-color 0.2s, box-shadow 0.2s;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.btn-img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+border-radius: 50%;
+pointer-events: none;
+}
+
+.sound-btn.playing {
+transform: scale(0.9);
+border-color: #ff4b2b;
+box-shadow: 0 2px 5px rgba(255, 75, 43, 0.2);
+}
+
+.sound-btn:active:not(.playing) {
+transform: scale(0.93);
+}
+
+.sound-title {
+margin-top: 6px;
+font-size: 11px;
+line-height: 1.2;
+color: rgba(255, 255, 255, 0.85);
+text-align: center;
+word-break: break-word;
+width: 100%;
+min-height: 26px;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+text-overflow: ellipsis;
+pointer-events: none;
+}
+
+.loader {
+position: absolute;
+top: 12%;
+right: 12%;
+width: 6px;
+height: 6px;
+background-color: #ff4b2b;
+border-radius: 50%;
+display: none;
+box-shadow: 0 0 8px #ff4b2b;
+pointer-events: none;
+}
+
+.sound-btn.playing .loader {
+display: block;
+animation: pulse-dot 1s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+0% { transform: scale(1); opacity: 0.8; }
+50% { transform: scale(1.8); opacity: 0.2; }
+100% { transform: scale(1); opacity: 0.8; }
+}
+@keyframes pulse-dot { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.8); opacity: 0.2; } 100% { transform: scale(1); opacity: 0.8; } }
+
+/* --- КНОПКА СКАЧИВАНИЯ --- */
+.download-btn {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.1s;
+  pointer-events: auto;
+  z-index: 10;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.sound-btn:hover .download-btn,
+.sound-btn:active .download-btn,
+.sound-btn:focus .download-btn {
+  opacity: 1;
+  transform: scale(1.1);
+}
+.download-btn:active { transform: scale(0.95); }
+</style>
+</head>
+<body>
+
+<header>
+<div class="controls-panel">
+<div class="volume-container">
+<span class="volume-icon">🔊</span>
+<input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="1">
+</div>
+<div class="header-buttons">
+<button class="btn-news" id="btnNews">📢 Новости</button>
+<button class="btn-stop" id="btnStopAll">СТОП</button>
+</div>
+</div>
+</header>
+
+<div class="modal-overlay" id="newsModal">
+<div class="modal-content">
+<span class="modal-close" id="modalClose">&times;</span>
+<div class="modal-title">📢 Новости</div>
+<div class="modal-text">Список треков берётся из файла <b>tracks.js</b>. Чтобы добавить песню — положи mp3 в папку <b>tracks/</b> и допиши строку в <b>tracks.js</b>.</div>
+<div class="modal-actions">
+<a class="modal-btn modal-btn-tg" id="btnSuggest" href="#" target="_blank" rel="noopener">Предложить песню</a>
+<button class="modal-btn modal-btn-refresh" id="btnRefresh">Обновить треки</button>
+</div>
+</div>
+</div>
+
+<main>
+<div class="sound-grid" id="soundGrid">
+<div class="status-box">
+<div class="spinner"></div>
+<div class="status-title">Загружаю треки…</div>
+</div>
+</div>
+</main>
+
+<!-- Список треков. Формат: window.TRACKS = [ {id, title, audio, image}, ... ] -->
+<script src="tracks.js"></script>
+
+<script>
+const CONFIG = {
+  // Telegram для предложений песен (@username без собаки)
+  TG_USERNAME: 'Sound_mell',
+  TG_SUGGEST_TEXT: 'Привет! Хочу предложить песню в саундпад: ',
+  // ВЛЮЧИ ЭТО, когда зальёшь на сервер. Пока пусто — игра берёт tracks.js из своей папки.
+  REMOTE_TRACKS_URL: 'https://yafomin11-max.github.io/soundpad/tracks.json'
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+const grid = document.getElementById('soundGrid');
+const stopBtn = document.getElementById('btnStopAll');
+const volumeSlider = document.getElementById('volumeSlider');
+
+const btnNews = document.getElementById('btnNews');
+const newsModal = document.getElementById('newsModal');
+const modalClose = document.getElementById('modalClose');
+const btnRefresh = document.getElementById('btnRefresh');
+const btnSuggest = document.getElementById('btnSuggest');
+
+btnSuggest.setAttribute('href', `https://t.me/${CONFIG.TG_USERNAME}?text=${encodeURIComponent(CONFIG.TG_SUGGEST_TEXT)}`);
+
+btnNews.addEventListener('click', () => newsModal.classList.add('active'));
+modalClose.addEventListener('click', () => newsModal.classList.remove('active'));
+newsModal.addEventListener('click', (e) => {
+  if (e.target === newsModal) newsModal.classList.remove('active');
+});
+
+let currentAudio = null;
+let currentBtn = null;
+let globalVolume = parseFloat(volumeSlider.value);
+
+volumeSlider.addEventListener('input', (e) => {
+  globalVolume = parseFloat(e.target.value);
+  if (currentAudio) currentAudio.volume = globalVolume;
+});
+
+stopBtn.addEventListener('click', stopAll);
+
+function stopAll() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  if (currentBtn) currentBtn.classList.remove('playing');
+  currentBtn = null;
+}
+
+function playSound(button) {
+  const soundSrc = button.getAttribute('data-sound');
+  if (!soundSrc) return;
+
+  if (currentAudio && currentBtn === button) {
+    stopAll();
+    return;
+  }
+  if (currentAudio) stopAll();
+
+  const audio = new Audio(encodeURI(soundSrc));
+  audio.volume = globalVolume;
+
+  currentAudio = audio;
+  currentBtn = button;
+  button.classList.add('playing');
+
+  audio.play().catch(error => {
+    console.error('Ошибка воспроизведения:', soundSrc, error);
+    button.classList.remove('playing');
+    currentAudio = null;
+    currentBtn = null;
+  });
+
+  audio.addEventListener('ended', () => {
+    if (currentBtn === button) {
+      button.classList.remove('playing');
+      currentAudio = null;
+      currentBtn = null;
+    }
+  });
+}
+
+const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%231c1635' stroke='%23ff4b2b' stroke-width='2'/><path d='M40 32 L70 50 L40 68 Z' fill='%23ffffff'/></svg>";
+
+function renderTracks(tracks) {
+  stopAll();
+  grid.innerHTML = '';
+
+  if (!Array.isArray(tracks) || tracks.length === 0) {
+    showError('Треки не найдены', 'Файл tracks.js пустой или не найден рядом с index.html.');
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+
+  tracks.forEach(track => {
+    const item = document.createElement('div');
+    item.className = 'sound-item';
+
+    const btn = document.createElement('div');
+    btn.className = 'sound-btn';
+    btn.setAttribute('data-sound', track.audio || '');
+
+    const img = document.createElement('img');
+    img.className = 'btn-img';
+    img.src = track.image || FALLBACK_IMG;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = function () { this.onerror = null; this.src = FALLBACK_IMG; };
+
+    const loaderDot = document.createElement('div');
+    loaderDot.className = 'loader';
+
+    btn.appendChild(img);
+    btn.appendChild(loaderDot);
+
+    // Кнопка скачивания
+    const downloadBtn = document.createElement('a');
+    downloadBtn.className = 'download-btn';
+    downloadBtn.href = track.audio;
+    downloadBtn.download = (track.title || 'track') + '.mp3';
+    downloadBtn.innerHTML = '⬇';
+    downloadBtn.title = 'Скачать';
+    downloadBtn.addEventListener('click', (e) => e.stopPropagation());
+    btn.appendChild(downloadBtn);
+
+    // Долгое нажатие — скачать (для мобильных)
+    let pressTimer;
+    const startPress = () => { pressTimer = setTimeout(() => { downloadBtn.click(); navigator.vibrate?.(50); }, 500); };
+    const cancelPress = () => clearTimeout(pressTimer);
+    btn.addEventListener('touchstart', startPress, {passive: true});
+    btn.addEventListener('touchend', cancelPress);
+    btn.addEventListener('touchmove', cancelPress);
+    btn.addEventListener('mousedown', startPress);
+    btn.addEventListener('mouseup', cancelPress);
+    btn.addEventListener('mouseleave', cancelPress);
+
+    btn.addEventListener('click', () => playSound(btn));
+
+    const title = document.createElement('div');
+    title.className = 'sound-title';
+    title.textContent = track.title || '';
+
+    item.appendChild(btn);
+    item.appendChild(title);
+    frag.appendChild(item);
+  });
+
+  grid.appendChild(frag);
+}
+
+function showError(title, message) {
+  grid.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'status-box';
+  box.style.gridColumn = '1 / -1';
+  const t = document.createElement('div');
+  t.className = 'status-title';
+  t.textContent = title;
+  const m = document.createElement('div');
+  m.textContent = message;
+  box.appendChild(t);
+  box.appendChild(m);
+  grid.appendChild(box);
+}
+
+function loadTracks() {
+  const tracks = window.TRACKS;
+  if (!Array.isArray(tracks) || tracks.length === 0) {
+    showError(
+      'Треки не найдены',
+      'Файл tracks.js не подключился или пустой. Положи tracks.js рядом с index.html и обнови страницу (Ctrl+F5).'
+    );
+    return false;
+  }
+  renderTracks(tracks);
+  return true;
+}
+
+// === Удалённый список треков (обновление без пересборки игры) ===
+// Пробуем скачать манифест с сервера. Если он есть — показываем его (свежие песни у всех).
+// Если сервера нет/ошибка — остаёмся на локальном tracks.js.
+async function tryRemoteTracks() {
+  const url = CONFIG.REMOTE_TRACKS_URL;
+  if (!url) return false;
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error('пустой манифест');
+    renderTracks(data);
+    return true;
+  } catch (e) {
+    console.warn('Серверный список недоступен, использую локальный tracks.js:', e.message);
+    return false;
+  }
+}
+
+btnRefresh.addEventListener('click', async () => {
+  newsModal.classList.remove('active');
+  grid.innerHTML = '<div class="status-box"><div class="spinner"></div><div class="status-title">Обновляю треки…</div></div>';
+  const remote = await tryRemoteTracks();
+  if (remote) return;
+  // Перечитываем локальный tracks.js заново
+  const old = document.querySelector('script[src^="tracks.js"]');
+  if (old) old.remove();
+  delete window.TRACKS;
+  const s = document.createElement('script');
+  s.src = 'tracks.js?t=' + Date.now();
+  s.onload = () => { renderTracks(window.TRACKS || []); };
+  s.onerror = () => { showError('Треки не найдены', 'Не удалось загрузить tracks.js заново.'); };
+  document.body.appendChild(s);
+});
+
+(async () => {
+  const remote = await tryRemoteTracks();
+  if (!remote) loadTracks();
+})();
+});
+</script>
+</body>
+</html>
